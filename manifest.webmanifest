@@ -1,0 +1,10 @@
+{
+  "name": "Retro Arcade: Mario & Фасовка-16",
+  "short_name": "Super Mario",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#0f1123",
+  "theme_color": "#0f1123",
+  "orientation": "any"
+}

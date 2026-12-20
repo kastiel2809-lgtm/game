@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Super Mario">
+  <meta name="theme-color" content="#0f1123">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>SUPER MARIO BROS. — 3 РІВНІ | RETRO EDITION</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
@@ -400,6 +406,24 @@
       .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
       .ab-btn { width: 58px; height: 58px; }
     }
+
+    .fs-toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 14, 30, 0.94);
+      border: 2px solid #ffd43b;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 8px;
+      line-height: 1.6;
+      text-align: center;
+      max-width: 92vw;
+      z-index: 999;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -463,6 +487,7 @@
         </div>
 
         <div class="mid-btns">
+          <button class="util-btn" id="btn-fs">⛶ ЕКРАН</button>
           <button class="util-btn" id="btn-mute">🔊 ЗВУК</button>
           <button class="util-btn" id="btn-pause">⏸ ПАУЗА</button>
         </div>
@@ -2660,11 +2685,64 @@
     bindPad('btn-jump', () => { jumpJustPressed = true; keys.up = true; }, () => { keys.up = false; });
     bindPad('btn-fire', () => { fireJustPressed = true; keys.run = true; }, () => { keys.run = false; });
 
-    document.getElementById('startBtn').addEventListener('click', startNewGame);
+    document.getElementById('startBtn').addEventListener('click', () => {
+      if (window.innerWidth <= 900 || 'ontouchstart' in window) {
+        enterFullscreen(true);
+      }
+      startNewGame();
+    });
     document.getElementById('btn-pause').addEventListener('click', togglePause);
     document.getElementById('btn-mute').addEventListener('click', () => {
       const on = audio.toggle();
       document.getElementById('btn-mute').textContent = on ? '🔊 ЗВУК' : '🔇 ВИМК';
+    });
+
+    // Повноекранний режим (приховує адресний рядок на Android; підказка для iPhone Safari)
+    const fsToast = document.createElement('div');
+    fsToast.className = 'fs-toast';
+    document.body.appendChild(fsToast);
+    let fsToastTimer = null;
+
+    function showFsToast(msg) {
+      fsToast.textContent = msg;
+      fsToast.style.display = 'block';
+      clearTimeout(fsToastTimer);
+      fsToastTimer = setTimeout(() => { fsToast.style.display = 'none'; }, 4500);
+    }
+
+    function enterFullscreen(silent = false) {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) {
+        try {
+          const p = req.call(el);
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              if (!silent) showFsToast('На iPhone: натисніть «Поділитися» → «На початковий екран» для 100% повного екрана!');
+            });
+          }
+        } catch (e) {
+          if (!silent) showFsToast('На iPhone: натисніть «Поділитися» → «На початковий екран» для 100% повного екрана!');
+        }
+      } else if (!silent) {
+        showFsToast('На iPhone: натисніть «Поділитися» → «На початковий екран» для 100% повного екрана!');
+      }
+    }
+
+    function toggleFullscreen() {
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (isFs) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
+      } else {
+        enterFullscreen(false);
+      }
+    }
+
+    const btnFs = document.getElementById('btn-fs');
+    if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      if (btnFs) btnFs.textContent = document.fullscreenElement ? '✕ ВИХІД' : '⛶ ЕКРАН';
     });
 
     const handleCanvasTap = () => {
