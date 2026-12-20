@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>SUPER MARIO BROS. — 3 РІВНІ | RETRO EDITION</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      touch-action: none;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2447 0%, #0f1123 65%, #070812 100%);
+      color: #fff;
+      font-family: 'Press Start 2P', 'Courier New', monospace, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow-x: hidden;
+    }
+
+    .console-shell {
+      background: linear-gradient(155deg, #d9d9e0 0%, #b4b4c2 100%);
+      border: 4px solid #6e6e82;
+      border-radius: 16px;
+      padding: 14px 18px 20px;
+      max-width: 960px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .console-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 3px solid #8a8a9c;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      background: #d91c1c;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25);
+    }
+
+    .cart-label {
+      color: #2b2b3d;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+    }
+
+    .power-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8px;
+      color: #3a3a4f;
+    }
+
+    .power-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff2222;
+      box-shadow: 0 0 8px #ff2222;
+    }
+
+    .tv-bezel {
+      background: #1b1b24;
+      border: 8px solid #353547;
+      border-radius: 14px;
+      padding: 6px;
+      width: 100%;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 896px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    canvas#marioCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .crt-lines {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 0, 0, 0.16) 50%,
+        rgba(0, 0, 0, 0.16) 100%
+      );
+      background-size: 100% 4px;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Overlay Title Screen */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(92, 148, 252, 0.92) 0%, rgba(40, 88, 196, 0.95) 68%, rgba(20, 32, 68, 0.97) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .mario-logo-box {
+      background: #c84c0c;
+      border: 4px solid #ffd8a8;
+      box-shadow: 6px 6px 0 #000, inset -4px -4px 0 #8c2800;
+      padding: 14px 24px;
+      border-radius: 6px;
+    }
+
+    .mario-logo-title {
+      font-size: 24px;
+      color: #ffdf8c;
+      text-shadow: 3px 3px 0 #000;
+      line-height: 1.35;
+    }
+
+    .mario-logo-sub {
+      margin-top: 6px;
+      font-size: 8px;
+      color: #fff;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .level-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .lvl-pill {
+      background: rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 7px;
+      color: #ffe066;
+    }
+
+    .play-btn {
+      background: linear-gradient(180deg, #4cd137 0%, #2b9e1c 100%);
+      border: 3px solid #fff;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 13px 26px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-shadow: 2px 2px 0 #0f4707;
+      box-shadow: 0 6px 0 #165e0d, 0 0 24px rgba(76, 209, 55, 0.7);
+      animation: bounceBtn 1.1s infinite alternate ease-in-out;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .play-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #165e0d;
+    }
+
+    @keyframes bounceBtn {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .overlay-controls {
+      font-size: 7px;
+      line-height: 1.8;
+      color: #e2eeff;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    /* Gamepad / Bottom Bar */
+    .bottom-deck {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #232330;
+      border-radius: 12px;
+      padding: 12px 16px;
+      border: 3px solid #44445a;
+    }
+
+    .help-text {
+      font-size: 8px;
+      line-height: 1.8;
+      color: #c2cadb;
+    }
+
+    .help-text b {
+      color: #ffd43b;
+      font-weight: normal;
+    }
+
+    .pad-cluster {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(3, 36px);
+      gap: 2px;
+    }
+
+    .pad-btn {
+      background: #14141c;
+      border: 2px solid #4d4d66;
+      border-radius: 6px;
+      color: #ccc;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .pad-btn:active, .pad-btn.active {
+      background: #ffd43b;
+      color: #000;
+    }
+
+    .mid-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .util-btn {
+      background: #35354a;
+      border: 2px solid #595975;
+      color: #eee;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 7px;
+      cursor: pointer;
+    }
+
+    .util-btn:hover {
+      background: #4b4b69;
+    }
+
+    .ab-cluster {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .ab-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff4d4d, #b81414);
+      border: 3px solid #ff9999;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 #6b0808, 0 8px 14px rgba(0, 0, 0, 0.5);
+      touch-action: manipulation;
+    }
+
+    .ab-btn.btn-b {
+      background: radial-gradient(circle at 35% 30%, #ffa94d, #d9480f);
+      border-color: #ffd8a8;
+      box-shadow: 0 5px 0 #7a2606, 0 8px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .ab-btn span {
+      font-size: 6px;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .ab-btn:active, .ab-btn.active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #440000;
+    }
+
+    .switch-game-link {
+      background: #1f2447;
+      color: #ffd43b;
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 7px;
+      border: 2px solid #595975;
+    }
+    .switch-game-link:hover { background: #333a6b; }
+
+    @media (max-width: 780px) {
+      body { padding: 4px; justify-content: flex-start; }
+      .console-shell { padding: 8px 8px 14px; border-radius: 10px; min-height: calc(100dvh - 8px); justify-content: space-between; }
+      .console-top { padding-bottom: 6px; margin-bottom: 6px; }
+      .cart-label, .power-box { display: none; }
+      .tv-bezel { border-width: 4px; padding: 3px; }
+      .help-text { display: none; }
+      .bottom-deck { justify-content: center; margin-top: 8px; padding: 14px 10px; }
+      .pad-cluster { width: 100%; justify-content: space-between; gap: 6px; }
+      .dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 3px; }
+      .pad-btn { font-size: 16px; border-radius: 10px; touch-action: none; }
+      .ab-btn { width: 64px; height: 64px; font-size: 14px; touch-action: none; }
+      .ab-cluster { gap: 10px; }
+      .mario-logo-title { font-size: 16px; }
+      .play-btn { font-size: 11px; padding: 11px 18px; }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      body { padding: 0; background: #000; justify-content: center; }
+      .console-top, .help-text { display: none; }
+      .console-shell {
+        background: transparent; border: none; box-shadow: none;
+        padding: 0; max-width: 100vw; height: 100dvh; position: relative; justify-content: center;
+      }
+      .tv-bezel { border: none; padding: 0; background: #000; height: 100dvh; box-shadow: none; }
+      .screen-wrap { height: 100dvh; width: auto; max-width: 100vw; border-radius: 0; }
+      .bottom-deck {
+        position: fixed; inset: auto 0 6px 0; margin: 0; padding: 0 14px;
+        background: transparent; border: none; z-index: 25; pointer-events: none;
+      }
+      .pad-cluster { width: 100%; justify-content: space-between; align-items: flex-end; }
+      .dpad, .mid-btns, .ab-cluster { pointer-events: auto; opacity: 0.78; }
+      .mid-btns { position: fixed; top: 6px; right: 10px; flex-direction: row; opacity: 0.72; }
+      .dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+      .ab-btn { width: 58px; height: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="console-shell">
+    <div class="console-top">
+      <div class="brand-row">
+        <div class="brand-pill">SUPER RETRO</div>
+        <div class="cart-label">SUPER MARIO BROS. — 3 WORLDS EDITION</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a class="switch-game-link" href="fasovka.html">📦 ФАСОВКА-16</a>
+        <div class="power-box">
+          <div class="power-dot"></div>
+          <span>POWER ON</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tv-bezel">
+      <div class="screen-wrap">
+        <canvas id="marioCanvas" width="640" height="360"></canvas>
+        <div class="crt-lines"></div>
+
+        <div id="overlay" class="overlay">
+          <div class="mario-logo-box">
+            <div class="mario-logo-title">SUPER MARIO<br>BROS.</div>
+            <div class="mario-logo-sub">ГРИБИ • ЧЕРЕПАХИ • ВОГНЯНІ КУЛІ • БОС</div>
+          </div>
+          <div class="level-badges">
+            <div class="lvl-pill">1-1 ПОЛЯНА</div>
+            <div class="lvl-pill">1-2 ПІДЗЕМЕЛЛЯ</div>
+            <div class="lvl-pill">1-3 ЗАМОК БОСА</div>
+          </div>
+          <button id="startBtn" class="play-btn">▶ ГРАТИ (START)</button>
+          <div class="overlay-controls">
+            Рух: [A/D] або [←/→] &nbsp;|&nbsp; Стрибок: [W / ↑ / ПРОБІЛ]<br>
+            Біг / Вогонь: [SHIFT / X / J] &nbsp;|&nbsp; Пауза: [P] &nbsp;|&nbsp; Звук: [M]
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-deck">
+      <div class="help-text">
+        <b>[A/D]</b> або <b>[←/→]</b> — Рух &nbsp;|&nbsp; <b>[W/↑/ПРОБІЛ]</b> — Стрибок (затисни вище)<br>
+        <b>[SHIFT/X/J]</b> — Швидкий біг + Стрільба вогнем (після квітки)<br>
+        <b>[P]</b> — Пауза &nbsp;|&nbsp; <b>[M]</b> — Музика вкл/вимк &nbsp;|&nbsp; <b>[R]</b> — Рестарт рівня
+      </div>
+
+      <div class="pad-cluster">
+        <div class="dpad">
+          <div></div>
+          <button class="pad-btn" id="pad-up">▲</button>
+          <div></div>
+          <button class="pad-btn" id="pad-left">◀</button>
+          <div></div>
+          <button class="pad-btn" id="pad-right">▶</button>
+          <div></div>
+          <button class="pad-btn" id="pad-down">▼</button>
+          <div></div>
+        </div>
+
+        <div class="mid-btns">
+          <button class="util-btn" id="btn-mute">🔊 ЗВУК</button>
+          <button class="util-btn" id="btn-pause">⏸ ПАУЗА</button>
+        </div>
+
+        <div class="ab-cluster">
+          <button class="ab-btn btn-b" id="btn-fire">
+            B
+            <span>ВОГОНЬ</span>
+          </button>
+          <button class="ab-btn btn-a" id="btn-jump">
+            A
+            <span>СТРИБ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       SUPER MARIO BROS. — ПОВНОЦІННИЙ БРАУЗЕРНИЙ ПЛАТФОРМЕР (HTML5 CANVAS)
+       3 рівні: 1-1 Поляна, 1-2 Підземелля, 1-3 Замок Боса + чіптюн-синтезатор
+       ========================================================================= */
+
+    const canvas = document.getElementById('marioCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const V_W = 640;
+    const V_H = 360;
+    const TILE = 32;
+
+    // Безпечне збереження рекорду (працює навіть на file://)
+    function loadHighScore() {
+      try {
+        return parseInt(localStorage.getItem('super_mario_ua_hi') || '0', 10) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+    function saveHighScore(val) {
+      try {
+        localStorage.setItem('super_mario_ua_hi', String(val));
+      } catch (e) {}
+    }
+
+    // ==================== NES CHIPTUNE SYNTHESIZER ====================
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.bgmInterval = null;
+        this.bgmStep = 0;
+        this.currentTrack = null;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+          this.stopBGM();
+        } else if (gameState === 'PLAYING') {
+          this.startBGM(getCurrentTrack());
+        }
+        return this.enabled;
+      }
+
+      tone(freq, dur, type = 'square', vol = 0.09, slideTo = null, delay = 0) {
+        if (!this.enabled || !this.ctx || !freq) return;
+        try {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+          }
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.01);
+        } catch (e) {}
+      }
+
+      noise(dur, vol = 0.12) {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const size = Math.floor(this.ctx.sampleRate * dur);
+          if (size <= 0) return;
+          const buf = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const g = this.ctx.createGain();
+          const t = this.ctx.currentTime;
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(g);
+          g.connect(this.ctx.destination);
+          src.start(t);
+        } catch (e) {}
+      }
+
+      sfx(name) {
+        if (!this.enabled) return;
+        this.init();
+        switch (name) {
+          case 'jump':
+            this.tone(240, 0.14, 'square', 0.09, 620);
+            break;
+          case 'jumpBig':
+            this.tone(180, 0.17, 'square', 0.10, 480);
+            break;
+          case 'coin':
+            this.tone(988, 0.07, 'square', 0.09, null, 0);
+            this.tone(1319, 0.22, 'square', 0.09, null, 0.07);
+            break;
+          case 'bump':
+            this.tone(140, 0.08, 'triangle', 0.16, 75);
+            break;
+          case 'break':
+            this.noise(0.14, 0.16);
+            this.tone(190, 0.12, 'sawtooth', 0.1, 70);
+            break;
+          case 'stomp':
+            this.tone(360, 0.06, 'square', 0.1, 140);
+            this.tone(520, 0.09, 'square', 0.09, 260, 0.05);
+            break;
+          case 'kick':
+            this.tone(220, 0.09, 'square', 0.11, 580);
+            break;
+          case 'powerupAppear':
+            [330, 392, 494, 587, 659].forEach((f, i) =>
+              this.tone(f, 0.06, 'square', 0.08, null, i * 0.05)
+            );
+            break;
+          case 'powerup':
+            [523, 659, 784, 1046, 784, 1046, 1319].forEach((f, i) =>
+              this.tone(f, 0.07, 'square', 0.09, null, i * 0.055)
+            );
+            break;
+          case 'oneUp':
+            [330, 392, 659, 523, 587, 784].forEach((f, i) =>
+              this.tone(f, 0.09, 'square', 0.1, null, i * 0.08)
+            );
+            break;
+          case 'shrink':
+            [440, 349, 294, 220, 175].forEach((f, i) =>
+              this.tone(f, 0.07, 'sawtooth', 0.1, null, i * 0.055)
+            );
+            break;
+          case 'fireball':
+            this.tone(720, 0.09, 'square', 0.08, 220);
+            break;
+          case 'flag':
+            [523, 659, 784, 1046, 1319, 1568, 1319].forEach((f, i) =>
+              this.tone(f, 0.11, 'square', 0.1, null, i * 0.09)
+            );
+            break;
+          case 'stageClear':
+            [392, 523, 659, 784, 659, 784, 1046].forEach((f, i) =>
+              this.tone(f, i === 6 ? 0.45 : 0.11, 'square', 0.1, null, i * 0.11)
+            );
+            break;
+          case 'die':
+            [494, 523, 494, 440, 392, 330, 262].forEach((f, i) =>
+              this.tone(f, 0.11, 'square', 0.1, null, i * 0.095)
+            );
+            break;
+          case 'bossHit':
+            this.noise(0.18, 0.18);
+            this.tone(160, 0.2, 'sawtooth', 0.13, 55);
+            break;
+          case 'win':
+            [523, 659, 784, 1046, 988, 1046, 1319, 1568].forEach((f, i) =>
+              this.tone(f, i === 7 ? 0.6 : 0.12, 'square', 0.1, null, i * 0.12)
+            );
+            break;
+        }
+      }
+
+      startBGM(track) {
+        if (!this.enabled) return;
+        if (this.currentTrack === track && this.bgmInterval) return;
+        this.stopBGM();
+        this.init();
+        this.currentTrack = track;
+        this.bgmStep = 0;
+
+        // Мелодії в класичному 8-біт дусі
+        const tracks = {
+          overworld: {
+            tempo: 150,
+            lead: [659, 659, 0, 659, 0, 523, 659, 0, 784, 0, 0, 0, 392, 0, 0, 0,
+                   523, 0, 0, 392, 0, 0, 330, 0, 0, 440, 0, 494, 0, 466, 440, 0],
+            bass: [196, 0, 196, 0, 196, 0, 196, 0, 262, 0, 196, 0, 196, 0, 147, 0,
+                   131, 0, 196, 0, 165, 0, 196, 0, 175, 0, 220, 0, 196, 0, 147, 0]
+          },
+          underground: {
+            tempo: 155,
+            lead: [262, 523, 220, 440, 233, 466, 0, 0, 0, 0, 0, 0,
+                   175, 349, 147, 294, 156, 311, 0, 0, 0, 0, 0, 0],
+            bass: [131, 0, 110, 0, 117, 0, 0, 0, 131, 0, 147, 0,
+                   87, 0, 73, 0, 78, 0, 0, 0, 98, 0, 110, 0]
+          },
+          castle: {
+            tempo: 125,
+            lead: [294, 311, 294, 277, 294, 349, 294, 311,
+                   262, 277, 262, 247, 262, 311, 262, 277],
+            bass: [147, 0, 147, 0, 139, 0, 147, 0,
+                   131, 0, 131, 0, 123, 0, 131, 0]
+          },
+          star: {
+            tempo: 110,
+            lead: [523, 523, 523, 0, 523, 0, 523, 523, 494, 494, 494, 0, 494, 0, 494, 494],
+            bass: [262, 330, 392, 330, 262, 330, 392, 330, 247, 294, 392, 294, 247, 294, 392, 294]
+          }
+        };
+
+        const t = tracks[track] || tracks.overworld;
+        this.bgmInterval = setInterval(() => {
+          if (!this.enabled || gameState !== 'PLAYING') return;
+          const idx = this.bgmStep % t.lead.length;
+          if (t.lead[idx]) this.tone(t.lead[idx], t.tempo / 1100, 'square', 0.045);
+          if (t.bass[idx]) this.tone(t.bass[idx], t.tempo / 950, 'triangle', 0.08);
+          this.bgmStep++;
+        }, t.tempo);
+      }
+
+      stopBGM() {
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+        this.currentTrack = null;
+      }
+    }
+
+    const audio = new RetroAudio();
+
+    // ==================== LEVEL DEFINITIONS (3 HANDCRAFTED WORLDS) ====================
+    // Легенда тайлів:
+    // '.' повітря   '#' земля/підлога   'B' цегла   '?' блок з монетою
+    // 'M' блок з грибом/квіткою   'S' блок із зіркою   'H' твердий блок (сходи)
+    // 'C' монетка в повітрі   '[' верх лівої труби   ']' верх правої труби
+    // '{' тіло лівої труби   '}' тіло правої труби   'L' лава   '=' міст боса
+    // 'F' прапор фінішу   'A' сокира боса   'P' старт Маріо
+    // 'g' Гумба   'k' Черепаха Купа   'p' Рослина-піранья (у трубі)   'X' БОС
+
+    const LEVEL_DATA = [
+      {
+        name: '1-1',
+        title: 'СВІТ 1-1: ГРИБНА ПОЛЯНА',
+        theme: 'overworld',
+        time: 300,
+        skyTop: '#5c94fc',
+        skyBottom: '#93bcff',
+        map: [
+          '........................................................................................................................................',
+          '........................................................................................................................................',
+          '........................................................................................................................................',
+          '......................???......................C.C.C...........................BMB...........................................F..........',
+          '........................................................................................................................................',
+          '..........................................BBB......................................................................H....................',
+          '.............?....BMB?B..................................B?B.........C.C................B?B..........BB.....H.....HH....................',
+          '...........................................................................................................HH....HHH....................',
+          '.........................[]........[]............[]............[].............[]...................[].....HHH...HHHH....................',
+          '.............g...........{}..g..k..{}....g..g....{}.....k......{}....g..k.....{}....g.....k........{}....HHHH..HHHHH....................',
+          '############################################################################################....########################################',
+          '############################################################################################....########################################'
+        ]
+      },
+      {
+        name: '1-2',
+        title: 'СВІТ 1-2: ПІДЗЕМНІ КАТАКОМБИ',
+        theme: 'underground',
+        time: 300,
+        skyTop: '#070916',
+        skyBottom: '#101530',
+        map: [
+          'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+          '........................................................................................................................................',
+          '........................................................................................................................................',
+          '.....................C.C.C.C...........................B?S?B...................................C.C.C.C......................F...........',
+          '...................BBBBBBBBBBB...............................................................BBBBBBBBBBB................................',
+          '..........................................B?B.........................H...H.............................................................',
+          '..........?M?....................C.C.................C.C.C...........HH...HH..........BMB..................H......HH....................',
+          '................................BBBB.................BBBBB..........HHH...HHH........................[]...HH.....HHH....................',
+          '..................[]....................[]...................[]....HHHH...HHHH.............[]........{}..HHH....HHHH....................',
+          '.............g....{}...g....k...........{}....g....k.........{}...HHHHH...HHHHH...g...k....{}...k....{}.HHHH...HHHHH....................',
+          '################..###########...#####################...##########..#####...###############..###########################################',
+          '################..###########...#####################...##########..#####...###############..###########################################'
+        ]
+      },
+      {
+        name: '1-3',
+        title: 'СВІТ 1-3: ВОГНЯНИЙ ЗАМОК БОСА',
+        theme: 'castle',
+        time: 260,
+        skyTop: '#14080e',
+        skyBottom: '#2d0c14',
+        map: [
+          'HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH',
+          '........................................................................................................................................',
+          '........................................................................................................................................',
+          '..................................C.C.C.............................C.C.C...............................................................',
+          '.................................HHHHHHH...........................HHHHHHH..............................................................',
+          '........................................................................................................................................',
+          '...........BMB...........H?H..................HHH..........H?H..................HMH.....................................................',
+          '........................................................................................................................................',
+          '....................H..........H.......................H..........H....................................................A................',
+          '.............g......H....k.....H......g.......k........H....g.....H.......k.................................X..........HH...............',
+          '################LLLL#####LL#####LLLLL#####LL#####LLLLLL#####LL#####LLLLLLL###############LLLL========================HHHHHHHHHHHHHHHHHHH',
+          '################LLLL#####LL#####LLLLL#####LL#####LLLLLL#####LL#####LLLLLLL###############LLLLLLLLLLLLLLLLLLLLLLLLLLLLHHHHHHHHHHHHHHHHHHH'
+        ]
+      }
+    ];
+
+    // ==================== GAME STATE ====================
+    let gameState = 'TITLE'; // TITLE, INTRO, PLAYING, PAUSED, LEVEL_CLEAR, DYING, GAME_OVER, VICTORY
+    let levelIndex = 0;
+    let score = 0;
+    let highScore = loadHighScore();
+    let coins = 0;
+    let lives = 3;
+    let timeLeft = 300;
+    let stateTimer = 0;
+    let frameCount = 0;
+    let cameraX = 0;
+    let screenShake = 0;
+
+    // Input
+    const keys = {
+      left: false,
+      right: false,
+      up: false,
+      down: false,
+      run: false
+    };
+    let jumpJustPressed = false;
+    let fireJustPressed = false;
+
+    // World entities
+    let grid = [];
+    let mapCols = 0;
+    let mapRows = 0;
+    let enemies = [];
+    let pickups = [];
+    let fireballs = [];
+    let bossFireballs = [];
+    let particles = [];
+    let popups = [];
+    let blockBumps = [];
+    let flagpole = null;
+    let castleX = 0;
+    let axeObj = null;
+    let bridgeCollapsing = false;
+    let bridgeCollapseTimer = 0;
+
+    // Mario Player Object
+    const mario = {
+      x: 64,
+      y: 220,
+      w: 24,
+      h: 30,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      grounded: false,
+      coyoteTimer: 0,
+      jumpBuffer: 0,
+      power: 0, // 0 = Small, 1 = Big, 2 = Fire
+      invuln: 0,
+      starTimer: 0,
+      fireCooldown: 0,
+      animTimer: 0,
+      animFrame: 0,
+      skidding: false,
+      onFlag: false,
+      flagSlideDone: false,
+      walkToCastle: false,
+      dead: false
+    };
+
+    function getCurrentTrack() {
+      if (mario.starTimer > 0) return 'star';
+      return LEVEL_DATA[levelIndex].theme;
+    }
+
+    // ==================== LEVEL LOADER ====================
+    function loadLevel(idx, keepPower = true) {
+      levelIndex = idx;
+      const def = LEVEL_DATA[idx];
+      mapRows = def.map.length;
+      mapCols = def.map[0].length;
+
+      grid = [];
+      enemies = [];
+      pickups = [];
+      fireballs = [];
+      bossFireballs = [];
+      particles = [];
+      popups = [];
+      blockBumps = [];
+      flagpole = null;
+      axeObj = null;
+      bridgeCollapsing = false;
+      bridgeCollapseTimer = 0;
+      timeLeft = def.time;
+      cameraX = 0;
+
+      for (let r = 0; r < mapRows; r++) {
+        const row = [];
+        for (let c = 0; c < mapCols; c++) {
+          let ch = def.map[r][c] || '.';
+
+          if (ch === 'g') {
+            enemies.push(makeEnemy('goomba', c * TILE, r * TILE));
+            ch = '.';
+          } else if (ch === 'k') {
+            enemies.push(makeEnemy('koopa', c * TILE, r * TILE - 10));
+            ch = '.';
+          } else if (ch === 'X') {
+            enemies.push(makeEnemy('boss', c * TILE, r * TILE - 28));
+            ch = '.';
+          } else if (ch === 'F') {
+            flagpole = {
+              x: c * TILE + 14,
+              topY: r * TILE,
+              bottomY: (mapRows - 2) * TILE,
+              flagY: r * TILE + 12,
+              reached: false
+            };
+            castleX = (c + 5) * TILE;
+            ch = '.';
+          } else if (ch === 'A') {
+            axeObj = { x: c * TILE + 4, y: r * TILE + 4, w: 24, h: 24, taken: false };
+            ch = '.';
+          } else if (ch === '[' && idx >= 0) {
+            // Додаємо рослину-піранью у частину труб (крім першої)
+            if (c > 30 && c % 2 === 1) {
+              enemies.push(makeEnemy('piranha', c * TILE + 16, r * TILE + 8));
+            }
+          }
+
+          row.push(ch);
+        }
+        grid.push(row);
+      }
+
+      // Reset Mario
+      mario.x = 64;
+      mario.y = (mapRows - 3) * TILE - 16;
+      mario.vx = 0;
+      mario.vy = 0;
+      mario.facing = 1;
+      mario.grounded = false;
+      mario.coyoteTimer = 0;
+      mario.jumpBuffer = 0;
+      if (!keepPower) mario.power = 0;
+      mario.h = mario.power > 0 ? 48 : 28;
+      mario.y = (mapRows - 2) * TILE - mario.h - 2;
+      mario.invuln = 0;
+      mario.starTimer = 0;
+      mario.fireCooldown = 0;
+      mario.onFlag = false;
+      mario.flagSlideDone = false;
+      mario.walkToCastle = false;
+      mario.dead = false;
+
+      gameState = 'INTRO';
+      stateTimer = 95;
+      audio.stopBGM();
+    }
+
+    function makeEnemy(type, x, y) {
+      if (type === 'goomba') {
+        return {
+          type, x, y, w: 28, h: 28, vx: -1.35, vy: 0,
+          alive: true, squished: 0, active: false, anim: 0
+        };
+      }
+      if (type === 'koopa') {
+        return {
+          type, x, y, w: 28, h: 38, vx: -1.3, vy: 0,
+          alive: true, shell: false, sliding: false, shellTimer: 0, active: false, anim: 0
+        };
+      }
+      if (type === 'piranha') {
+        return {
+          type, x: x - 12, y: y, baseY: y, w: 24, h: 32, vx: 0, vy: 0,
+          alive: true, timer: 40, phase: 'hidden', active: true, anim: 0
+        };
+      }
+      if (type === 'boss') {
+        return {
+          type, x, y, w: 54, h: 58, vx: -1.1, vy: 0, hp: 6, maxHp: 6,
+          alive: true, active: false, fireTimer: 90, jumpTimer: 110, homeX: x, flash: 0, anim: 0
+        };
+      }
+    }
+
+    // ==================== TILE HELPERS ====================
+    function isSolidTile(ch) {
+      return ch === '#' || ch === 'B' || ch === '?' || ch === 'M' || ch === 'S' ||
+             ch === 'E' || ch === 'H' || ch === '[' || ch === ']' || ch === '{' || ch === '}' || ch === '=';
+    }
+
+    function getTile(col, row) {
+      if (row < 0) return '.';
+      if (row >= mapRows || col < 0 || col >= mapCols) return '.';
+      return grid[row][col];
+    }
+
+    function setTile(col, row, ch) {
+      if (row >= 0 && row < mapRows && col >= 0 && col < mapCols) {
+        grid[row][col] = ch;
+      }
+    }
+
+    function addScore(pts, x, y, label = null) {
+      score += pts;
+      if (score > highScore) {
+        highScore = score;
+        saveHighScore(highScore);
+      }
+      if (x !== undefined && y !== undefined) {
+        popups.push({ x, y, text: label || String(pts), life: 45, color: '#fff' });
+      }
+    }
+
+    function addCoin(x, y) {
+      coins++;
+      addScore(200, x, y, '+200');
+      audio.sfx('coin');
+      if (coins >= 100) {
+        coins -= 100;
+        lives++;
+        audio.sfx('oneUp');
+        popups.push({ x: mario.x, y: mario.y - 16, text: '1-UP!', life: 60, color: '#4cd137' });
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 6, speed = 4) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * speed * 2,
+          vy: -Math.random() * speed - 1.5,
+          size: 4 + Math.random() * 4,
+          color,
+          life: 24 + Math.random() * 14,
+          gravity: 0.25
+        });
+      }
+    }
+
+    // ==================== BLOCK INTERACTION ====================
+    function hitBlockFromBelow(col, row) {
+      const ch = getTile(col, row);
+      const bx = col * TILE;
+      const by = row * TILE;
+
+      // Підкидаємо ворогів, які стоять прямо на цьому блоці
+      enemies.forEach(e => {
+        if (!e.alive || e.squished || e.type === 'piranha' || e.type === 'boss') return;
+        if (e.x + e.w > bx && e.x < bx + TILE && Math.abs((e.y + e.h) - by) < 12) {
+          e.alive = false;
+          audio.sfx('kick');
+          addScore(200, e.x, e.y);
+          spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#d97706', 8);
+        }
+      });
+
+      if (ch === '?' || ch === 'M' || ch === 'S') {
+        setTile(col, row, 'E'); // Пустий металевий блок
+        blockBumps.push({ col, row, offset: -8, vel: 1.5 });
+
+        if (ch === '?') {
+          addCoin(bx + 8, by - 12);
+          particles.push({
+            x: bx + 10, y: by - 12, vx: 0, vy: -6.5, size: 12,
+            color: '#ffd43b', life: 22, gravity: 0.35, isCoin: true
+          });
+        } else if (ch === 'M') {
+          audio.sfx('powerupAppear');
+          const pType = mario.power >= 1 ? 'flower' : 'mushroom';
+          pickups.push({
+            type: pType,
+            x: bx + 4,
+            y: by - 26,
+            w: 24,
+            h: 24,
+            vx: pType === 'mushroom' ? 1.8 : 0,
+            vy: -2.2
+          });
+        } else if (ch === 'S') {
+          audio.sfx('powerupAppear');
+          pickups.push({
+            type: 'star',
+            x: bx + 4,
+            y: by - 26,
+            w: 24,
+            h: 24,
+            vx: 2.3,
+            vy: -5.5
+          });
+        }
+      } else if (ch === 'B') {
+        if (mario.power > 0) {
+          // Великий або Вогняний Маріо розбиває цеглу!
+          setTile(col, row, '.');
+          audio.sfx('break');
+          addScore(50);
+          const brickColor = LEVEL_DATA[levelIndex].theme === 'underground' ? '#4a7cc7' : '#c84c0c';
+          for (let i = 0; i < 4; i++) {
+            particles.push({
+              x: bx + (i % 2) * 14,
+              y: by + Math.floor(i / 2) * 14,
+              vx: (i % 2 === 0 ? -2.4 : 2.4) + (Math.random() - 0.5),
+              vy: -6 - Math.floor(i / 2) * -1.8,
+              size: 10,
+              color: brickColor,
+              life: 40,
+              gravity: 0.35
+            });
+          }
+        } else {
+          audio.sfx('bump');
+          blockBumps.push({ col, row, offset: -6, vel: 1.5 });
+        }
+      } else {
+        audio.sfx('bump');
+      }
+    }
+
+    // ==================== PHYSICS & COLLISION ====================
+    function rectOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function moveAndCollide(ent, isPlayer = false) {
+      // Horizontal
+      ent.x += ent.vx;
+      if (isPlayer && ent.x < cameraX) {
+        ent.x = cameraX;
+        ent.vx = 0;
+      }
+      if (isPlayer && ent.x + ent.w > mapCols * TILE) {
+        ent.x = mapCols * TILE - ent.w;
+        ent.vx = 0;
+      }
+
+      let leftCol = Math.floor(ent.x / TILE);
+      let rightCol = Math.floor((ent.x + ent.w - 0.01) / TILE);
+      let topRow = Math.floor(ent.y / TILE);
+      let botRow = Math.floor((ent.y + ent.h - 0.01) / TILE);
+
+      let hitWall = false;
+      for (let r = topRow; r <= botRow; r++) {
+        for (let c = leftCol; c <= rightCol; c++) {
+          const ch = getTile(c, r);
+          if (isSolidTile(ch)) {
+            if (ent.vx > 0) {
+              ent.x = c * TILE - ent.w;
+              ent.vx = 0;
+              hitWall = true;
+            } else if (ent.vx < 0) {
+              ent.x = (c + 1) * TILE;
+              ent.vx = 0;
+              hitWall = true;
+            }
+          }
+        }
+      }
+
+      // Vertical
+      ent.y += ent.vy;
+      ent.grounded = false;
+
+      leftCol = Math.floor(ent.x / TILE);
+      rightCol = Math.floor((ent.x + ent.w - 0.01) / TILE);
+      topRow = Math.floor(ent.y / TILE);
+      botRow = Math.floor((ent.y + ent.h - 0.01) / TILE);
+
+      for (let r = topRow; r <= botRow; r++) {
+        for (let c = leftCol; c <= rightCol; c++) {
+          const ch = getTile(c, r);
+          if (isSolidTile(ch)) {
+            if (ent.vy > 0) {
+              ent.y = r * TILE - ent.h;
+              ent.vy = 0;
+              ent.grounded = true;
+            } else if (ent.vy < 0) {
+              ent.y = (r + 1) * TILE;
+              ent.vy = 0;
+              if (isPlayer) {
+                // Вдаряємо по блоку над центром голови
+                const centerCol = Math.floor((ent.x + ent.w / 2) / TILE);
+                const headCh = getTile(centerCol, r);
+                hitBlockFromBelow(isSolidTile(headCh) ? centerCol : c, r);
+              }
+            }
+          }
+        }
+      }
+
+      return hitWall;
+    }
+
+    // ==================== DAMAGE / DEATH ====================
+    function damageMario() {
+      if (mario.invuln > 0 || mario.starTimer > 0 || mario.dead) return;
+      if (mario.power > 0) {
+        mario.power = 0;
+        const oldH = mario.h;
+        mario.h = 28;
+        mario.y += (oldH - mario.h);
+        mario.invuln = 90;
+        screenShake = 6;
+        audio.sfx('shrink');
+      } else {
+        killMario();
+      }
+    }
+
+    function killMario() {
+      if (mario.dead) return;
+      mario.dead = true;
+      mario.vy = -10.5;
+      mario.vx = 0;
+      gameState = 'DYING';
+      stateTimer = 115;
+      audio.stopBGM();
+      audio.sfx('die');
+    }
+
+    // ==================== UPDATE MARIO ====================
+    function updateMario() {
+      if (mario.invuln > 0) mario.invuln--;
+      if (mario.fireCooldown > 0) mario.fireCooldown--;
+
+      if (mario.starTimer > 0) {
+        mario.starTimer--;
+        if (mario.starTimer === 0) {
+          audio.startBGM(LEVEL_DATA[levelIndex].theme);
+        }
+      }
+
+      // Спуск по флагштоку та вхід у замок
+      if (mario.onFlag) {
+        mario.vx = 0;
+        if (!mario.flagSlideDone) {
+          mario.y += 3.2;
+          if (flagpole && flagpole.flagY < flagpole.bottomY - 28) {
+            flagpole.flagY += 3.5;
+          }
+          if (mario.y + mario.h >= flagpole.bottomY) {
+            mario.y = flagpole.bottomY - mario.h;
+            mario.flagSlideDone = true;
+            mario.walkToCastle = true;
+            mario.facing = 1;
+            audio.sfx('stageClear');
+          }
+        } else if (mario.walkToCastle) {
+          mario.vx = 2.4;
+          mario.vy += 0.45;
+          moveAndCollide(mario, true);
+          mario.animTimer++;
+          if (mario.animTimer > 6) {
+            mario.animFrame = (mario.animFrame + 1) % 3;
+            mario.animTimer = 0;
+          }
+          if (mario.x >= castleX + 26) {
+            completeLevel();
+          }
+        }
+        return;
+      }
+
+      // Горизонтальний рух з класичною інерцією
+      const maxSpeed = keys.run ? 5.2 : 3.6;
+      const accel = mario.grounded ? 0.36 : 0.24;
+      const friction = mario.grounded ? 0.80 : 0.94;
+
+      mario.skidding = false;
+      if (keys.left && !keys.right) {
+        if (mario.vx > 0.6 && mario.grounded) mario.skidding = true;
+        mario.vx = Math.max(-maxSpeed, mario.vx - accel);
+        mario.facing = -1;
+      } else if (keys.right && !keys.left) {
+        if (mario.vx < -0.6 && mario.grounded) mario.skidding = true;
+        mario.vx = Math.min(maxSpeed, mario.vx + accel);
+        mario.facing = 1;
+      } else {
+        mario.vx *= friction;
+        if (Math.abs(mario.vx) < 0.12) mario.vx = 0;
+      }
+
+      // Coyote time & Jump buffering для ідеальної чуйності стрибків
+      if (mario.grounded) {
+        mario.coyoteTimer = 7;
+      } else if (mario.coyoteTimer > 0) {
+        mario.coyoteTimer--;
+      }
+
+      if (jumpJustPressed) {
+        mario.jumpBuffer = 8;
+        jumpJustPressed = false;
+      } else if (mario.jumpBuffer > 0) {
+        mario.jumpBuffer--;
+      }
+
+      if (mario.jumpBuffer > 0 && mario.coyoteTimer > 0) {
+        const speedBonus = Math.abs(mario.vx) * 0.22;
+        mario.vy = -(10.4 + speedBonus);
+        mario.grounded = false;
+        mario.coyoteTimer = 0;
+        mario.jumpBuffer = 0;
+        audio.sfx(mario.power > 0 ? 'jumpBig' : 'jump');
+      }
+
+      // Змінна висота стрибка (відпустив кнопку — швидше падаєш)
+      if (!keys.up && mario.vy < -4.2) {
+        mario.vy *= 0.84;
+      }
+
+      // Гравітація
+      mario.vy = Math.min(12, mario.vy + 0.52);
+
+      moveAndCollide(mario, true);
+
+      // Вогняні кулі (якщо зібрав Квітку)
+      if (fireJustPressed) {
+        fireJustPressed = false;
+        if (mario.power === 2 && mario.fireCooldown === 0 && fireballs.length < 3) {
+          mario.fireCooldown = 14;
+          audio.sfx('fireball');
+          fireballs.push({
+            x: mario.facing === 1 ? mario.x + mario.w : mario.x - 10,
+            y: mario.y + 14,
+            w: 10,
+            h: 10,
+            vx: mario.facing * 7.2,
+            vy: 1.5,
+            life: 110
+          });
+        }
+      }
+
+      // Збір монеток у повітрі та перевірка лави
+      const c1 = Math.floor(mario.x / TILE);
+      const c2 = Math.floor((mario.x + mario.w - 1) / TILE);
+      const r1 = Math.floor(mario.y / TILE);
+      const r2 = Math.floor((mario.y + mario.h - 1) / TILE);
+      for (let r = r1; r <= r2; r++) {
+        for (let c = c1; c <= c2; c++) {
+          const ch = getTile(c, r);
+          if (ch === 'C') {
+            setTile(c, r, '.');
+            addCoin(c * TILE + 8, r * TILE);
+          } else if (ch === 'L') {
+            killMario();
+            return;
+          }
+        }
+      }
+
+      // Падіння в прірву
+      if (mario.y > mapRows * TILE + 40) {
+        killMario();
+        return;
+      }
+
+      // Перевірка флагштока (рівні 1-1 та 1-2)
+      if (flagpole && !flagpole.reached) {
+        if (mario.x + mario.w >= flagpole.x - 4 && mario.x <= flagpole.x + 10 &&
+            mario.y + mario.h >= flagpole.topY) {
+          flagpole.reached = true;
+          mario.onFlag = true;
+          mario.x = flagpole.x - mario.w + 6;
+          audio.stopBGM();
+          audio.sfx('flag');
+          const heightRatio = 1 - Math.max(0, Math.min(1, (mario.y - flagpole.topY) / (flagpole.bottomY - flagpole.topY)));
+          const bonus = Math.round((500 + heightRatio * 4500) / 100) * 100;
+          addScore(bonus, flagpole.x, mario.y, '+' + bonus);
+        }
+      }
+
+      // Перевірка Сокири Боса (рівень 1-3)
+      if (axeObj && !axeObj.taken && rectOverlap(mario, axeObj)) {
+        axeObj.taken = true;
+        bridgeCollapsing = true;
+        bridgeCollapseTimer = 0;
+        audio.stopBGM();
+        audio.sfx('win');
+        addScore(5000, axeObj.x, axeObj.y - 10, '+5000!');
+      }
+
+      // Анімація бігу
+      if (Math.abs(mario.vx) > 0.3 && mario.grounded) {
+        mario.animTimer += Math.abs(mario.vx) * 0.28;
+        if (mario.animTimer >= 4) {
+          mario.animFrame = (mario.animFrame + 1) % 3;
+          mario.animTimer = 0;
+        }
+      } else {
+        mario.animFrame = 0;
+      }
+
+      // Камера плавно слідує за Маріо
+      const targetCam = mario.x - V_W * 0.38;
+      if (targetCam > cameraX) {
+        cameraX += (targetCam - cameraX) * 0.16;
+      }
+      cameraX = Math.max(0, Math.min(mapCols * TILE - V_W, cameraX));
+    }
+
+    // ==================== UPDATE PICKUPS ====================
+    function updatePickups() {
+      for (let i = pickups.length - 1; i >= 0; i--) {
+        const p = pickups[i];
+        if (p.type === 'mushroom') {
+          p.vy = Math.min(10, p.vy + 0.45);
+          const oldVx = p.vx;
+          const hit = moveAndCollide(p, false);
+          if (hit) p.vx = -oldVx;
+        } else if (p.type === 'star') {
+          p.vy = Math.min(10, p.vy + 0.4);
+          const oldVx = p.vx;
+          const hit = moveAndCollide(p, false);
+          if (hit) p.vx = -oldVx;
+          if (p.grounded) p.vy = -7.6;
+        }
+
+        if (rectOverlap(mario, p)) {
+          if (p.type === 'mushroom') {
+            audio.sfx('powerup');
+            addScore(1000, p.x, p.y - 10, 'SUPER!');
+            if (mario.power === 0) {
+              mario.power = 1;
+              mario.y -= 20;
+              mario.h = 48;
+            }
+          } else if (p.type === 'flower') {
+            audio.sfx('powerup');
+            addScore(1000, p.x, p.y - 10, 'FIRE!');
+            if (mario.power === 0) {
+              mario.y -= 20;
+              mario.h = 48;
+            }
+            mario.power = 2;
+          } else if (p.type === 'star') {
+            audio.sfx('powerup');
+            addScore(1000, p.x, p.y - 10, 'STAR!');
+            mario.starTimer = 600;
+            audio.startBGM('star');
+          }
+          pickups.splice(i, 1);
+        } else if (p.y > mapRows * TILE + 60) {
+          pickups.splice(i, 1);
+        }
+      }
+    }
+
+    // ==================== UPDATE FIREBALLS ====================
+    function updateFireballs() {
+      for (let i = fireballs.length - 1; i >= 0; i--) {
+        const f = fireballs[i];
+        f.life--;
+        f.vy = Math.min(8, f.vy + 0.48);
+        const hitWall = moveAndCollide(f, false);
+        if (f.grounded) f.vy = -6.2;
+
+        let remove = hitWall || f.life <= 0 || f.y > mapRows * TILE + 30;
+
+        if (!remove) {
+          for (let j = 0; j < enemies.length; j++) {
+            const e = enemies[j];
+            if (!e.alive || e.squished) continue;
+            if (rectOverlap(f, e)) {
+              remove = true;
+              spawnParticles(f.x, f.y, '#ff6b00', 8, 3.5);
+              if (e.type === 'boss') {
+                e.hp--;
+                e.flash = 10;
+                audio.sfx('bossHit');
+                if (e.hp <= 0) {
+                  e.alive = false;
+                  addScore(5000, e.x, e.y, '+5000!');
+                  spawnParticles(e.x + e.w / 2, e.y + e.h / 2, '#ff4400', 22, 6);
+                }
+              } else {
+                e.alive = false;
+                audio.sfx('kick');
+                addScore(200, e.x, e.y);
+              }
+              break;
+            }
+          }
+        }
+
+        if (remove) {
+          spawnParticles(f.x, f.y, '#ffaa00', 5, 2.5);
+          fireballs.splice(i, 1);
+        }
+      }
+
+      // Вогняні кулі Боса
+      for (let i = bossFireballs.length - 1; i >= 0; i--) {
+        const bf = bossFireballs[i];
+        bf.x += bf.vx;
+        bf.life--;
+        if (rectOverlap(mario, bf)) {
+          damageMario();
+          bossFireballs.splice(i, 1);
+        } else if (bf.life <= 0) {
+          bossFireballs.splice(i, 1);
+        }
+      }
+    }
+
+    // ==================== UPDATE ENEMIES ====================
+    function updateEnemies() {
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (!e.alive) {
+          enemies.splice(i, 1);
+          continue;
+        }
+
+        // Активація ворога, коли він під'їжджає до камери
+        if (!e.active) {
+          if (e.x < cameraX + V_W + 90) e.active = true;
+          else continue;
+        }
+
+        e.anim++;
+
+        // Рослина-піранья
+        if (e.type === 'piranha') {
+          e.timer--;
+          const marioTooClose = Math.abs((mario.x + mario.w / 2) - (e.x + e.w / 2)) < 46;
+          if (e.phase === 'hidden') {
+            if (e.timer <= 0 && !marioTooClose) {
+              e.phase = 'rising';
+            }
+          } else if (e.phase === 'rising') {
+            e.y -= 1.2;
+            if (e.y <= e.baseY - 34) {
+              e.y = e.baseY - 34;
+              e.phase = 'up';
+              e.timer = 75;
+            }
+          } else if (e.phase === 'up') {
+            if (e.timer <= 0) e.phase = 'lowering';
+          } else if (e.phase === 'lowering') {
+            e.y += 1.2;
+            if (e.y >= e.baseY + 4) {
+              e.y = e.baseY + 4;
+              e.phase = 'hidden';
+              e.timer = 85;
+            }
+          }
+
+          if (e.phase !== 'hidden' && rectOverlap(mario, e)) {
+            if (mario.starTimer > 0) {
+              e.alive = false;
+              audio.sfx('kick');
+              addScore(200, e.x, e.y);
+            } else {
+              damageMario();
+            }
+          }
+          continue;
+        }
+
+        // Придавлений Гумба
+        if (e.squished > 0) {
+          e.squished--;
+          if (e.squished <= 0) e.alive = false;
+          continue;
+        }
+
+        // БОС у замку 1-3
+        if (e.type === 'boss') {
+          if (e.flash > 0) e.flash--;
+          e.vy = Math.min(10, e.vy + 0.45);
+          const oldVx = e.vx;
+          const hit = moveAndCollide(e, false);
+          if (hit || e.x < e.homeX - 160 || e.x > e.homeX + 80) {
+            e.vx = -oldVx;
+          }
+
+          e.jumpTimer--;
+          if (e.jumpTimer <= 0 && e.grounded) {
+            e.vy = -8.5;
+            e.jumpTimer = 90 + Math.random() * 60;
+          }
+
+          e.fireTimer--;
+          if (e.fireTimer <= 0 && Math.abs(mario.x - e.x) < 420) {
+            e.fireTimer = 85 + Math.random() * 45;
+            audio.sfx('fireball');
+            bossFireballs.push({
+              x: e.x - 16,
+              y: e.y + 14 + (Math.random() < 0.5 ? 18 : 0),
+              w: 22,
+              h: 12,
+              vx: -4.2,
+              life: 160
+            });
+          }
+
+          // Падіння боса в лаву коли міст руйнується
+          if (e.y > mapRows * TILE - 32) {
+            e.alive = false;
+            spawnParticles(e.x + 25, e.y, '#ff5500', 25, 6);
+            audio.sfx('bossHit');
+            continue;
+          }
+
+          if (rectOverlap(mario, e)) {
+            if (mario.starTimer > 0) {
+              e.alive = false;
+              addScore(5000, e.x, e.y);
+            } else {
+              damageMario();
+            }
+          }
+          continue;
+        }
+
+        // Звичайні вороги: Гумба та Черепаха Купа
+        e.vy = Math.min(11, e.vy + 0.5);
+        const prevVx = e.vx;
+        const hitWall = moveAndCollide(e, false);
+        if (hitWall) {
+          e.vx = -prevVx;
+          if (e.sliding) audio.sfx('bump');
+        }
+
+        // Падіння в прірву
+        if (e.y > mapRows * TILE + 40) {
+          e.alive = false;
+          continue;
+        }
+
+        // Ковзаючий панцир збиває інших ворогів!
+        if (e.type === 'koopa' && e.sliding) {
+          for (let j = 0; j < enemies.length; j++) {
+            const o = enemies[j];
+            if (o === e || !o.alive || o.squished || o.type === 'piranha' || o.type === 'boss') continue;
+            if (rectOverlap(e, o)) {
+              o.alive = false;
+              audio.sfx('kick');
+              addScore(400, o.x, o.y);
+              spawnParticles(o.x + 14, o.y + 14, '#ffa94d', 8);
+            }
+          }
+        }
+
+        // Взаємодія з Маріо
+        if (!mario.onFlag && rectOverlap(mario, e)) {
+          if (mario.starTimer > 0) {
+            e.alive = false;
+            audio.sfx('kick');
+            addScore(200, e.x, e.y);
+            spawnParticles(e.x + 14, e.y + 14, '#ffd43b', 10);
+            continue;
+          }
+
+          const stomping = mario.vy > 0 && (mario.y + mario.h - mario.vy) <= e.y + 16;
+
+          if (stomping) {
+            mario.vy = -8.4;
+            if (e.type === 'goomba') {
+              e.squished = 22;
+              e.vx = 0;
+              audio.sfx('stomp');
+              addScore(100, e.x, e.y);
+            } else if (e.type === 'koopa') {
+              if (!e.shell) {
+                e.shell = true;
+                e.sliding = false;
+                e.vx = 0;
+                e.y += 14;
+                e.h = 24;
+                audio.sfx('stomp');
+                addScore(100, e.x, e.y);
+              } else if (e.sliding) {
+                e.sliding = false;
+                e.vx = 0;
+                audio.sfx('stomp');
+              } else {
+                e.sliding = true;
+                e.vx = (mario.x + mario.w / 2 < e.x + e.w / 2) ? 6.8 : -6.8;
+                audio.sfx('kick');
+                addScore(200, e.x, e.y);
+              }
+            }
+          } else if (e.type === 'koopa' && e.shell && !e.sliding) {
+            // Штовхаємо нерухомий панцир збоку
+            e.sliding = true;
+            e.vx = (mario.x + mario.w / 2 < e.x + e.w / 2) ? 6.8 : -6.8;
+            e.x += e.vx > 0 ? 8 : -8;
+            audio.sfx('kick');
+            addScore(200, e.x, e.y);
+          } else {
+            damageMario();
+          }
+        }
+      }
+    }
+
+    // ==================== BRIDGE COLLAPSE (BOSS WIN) ====================
+    function updateBridgeCollapse() {
+      if (!bridgeCollapsing) return;
+      bridgeCollapseTimer++;
+      if (bridgeCollapseTimer % 4 === 0) {
+        for (let c = mapCols - 1; c >= 0; c--) {
+          if (grid[mapRows - 2][c] === '=') {
+            grid[mapRows - 2][c] = '.';
+            spawnParticles(c * TILE + 16, (mapRows - 2) * TILE, '#e67e22', 5, 3);
+            audio.sfx('bump');
+            return;
+          }
+        }
+        // Весь міст обвалився — перемога!
+        if (bridgeCollapseTimer > 90) {
+          gameState = 'VICTORY';
+          audio.stopBGM();
+        }
+      }
+    }
+
+    function completeLevel() {
+      // Бонус за залишок часу
+      addScore(Math.floor(timeLeft) * 10);
+      gameState = 'LEVEL_CLEAR';
+      stateTimer = 140;
+    }
+
+    // ==================== UPDATE PARTICLES & BUMPS ====================
+    function updateEffects() {
+      if (screenShake > 0) screenShake--;
+
+      for (let i = blockBumps.length - 1; i >= 0; i--) {
+        const b = blockBumps[i];
+        b.offset += b.vel;
+        if (b.offset >= 0) blockBumps.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 0.9;
+        p.life--;
+        if (p.life <= 0) popups.splice(i, 1);
+      }
+    }
+
+    // ==================== RENDERING (CRISP RETRO PIXEL ART) ====================
+    function drawBackground() {
+      const def = LEVEL_DATA[levelIndex];
+      const grad = ctx.createLinearGradient(0, 0, 0, V_H);
+      grad.addColorStop(0, def.skyTop);
+      grad.addColorStop(1, def.skyBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, V_W, V_H);
+
+      if (def.theme === 'overworld') {
+        // Паралакс-хмари
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        for (let i = 0; i < 16; i++) {
+          const cx = ((i * 230) - cameraX * 0.28) % (V_W + 300) - 80;
+          const cy = 48 + (i % 3) * 34;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+          ctx.arc(cx + 18, cy - 8, 22, 0, Math.PI * 2);
+          ctx.arc(cx + 38, cy, 17, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Паралакс-пагорби
+        for (let i = 0; i < 14; i++) {
+          const hx = ((i * 290) - cameraX * 0.45) % (V_W + 400) - 120;
+          ctx.fillStyle = i % 2 === 0 ? '#2b9e1c' : '#248717';
+          ctx.beginPath();
+          ctx.arc(hx + 70, V_H - 56, 72 + (i % 2) * 24, Math.PI, 0);
+          ctx.fill();
+          ctx.strokeStyle = '#14540c';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+      } else if (def.theme === 'castle') {
+        // Кам'яні арки на фоні замку
+        ctx.fillStyle = 'rgba(255, 80, 30, 0.08)';
+        for (let i = 0; i < 12; i++) {
+          const wx = ((i * 180) - cameraX * 0.35) % (V_W + 240) - 60;
+          ctx.fillRect(wx, 90, 44, 70);
+          ctx.beginPath();
+          ctx.arc(wx + 22, 90, 22, Math.PI, 0);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawTile(ch, x, y, col, row) {
+      const theme = LEVEL_DATA[levelIndex].theme;
+
+      // Зміщення блоку, якщо по ньому щойно вдарили знизу
+      const bump = blockBumps.find(b => b.col === col && b.row === row);
+      if (bump) y += bump.offset;
+
+      if (ch === '#') {
+        if (theme === 'overworld') {
+          ctx.fillStyle = '#c84c0c';
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.fillStyle = '#fc9838';
+          ctx.fillRect(x + 2, y + 2, TILE - 4, 4);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(x, y + TILE - 2, TILE, 2);
+          ctx.fillRect(x + 15, y, 2, TILE);
+          ctx.fillRect(x, y + 15, TILE, 2);
+          // Трава на верхньому шарі землі
+          if (getTile(col, row - 1) !== '#') {
+            ctx.fillStyle = '#2eb82e';
+            ctx.fillRect(x, y, TILE, 7);
+            ctx.fillStyle = '#70e000';
+            ctx.fillRect(x, y, TILE, 3);
+          }
+        } else if (theme === 'underground') {
+          ctx.fillStyle = '#1c4d8c';
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = '#0b1e38';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+          ctx.fillStyle = '#5da2f0';
+          ctx.fillRect(x + 3, y + 3, TILE - 6, 3);
+        } else {
+          ctx.fillStyle = '#5c5c6e';
+          ctx.fillRect(x, y, TILE, TILE);
+          ctx.strokeStyle = '#262630';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+          ctx.fillStyle = '#8b8ba3';
+          ctx.fillRect(x + 3, y + 3, TILE - 6, 3);
+        }
+      } else if (ch === 'B') {
+        ctx.fillStyle = theme === 'underground' ? '#3a6db8' : '#b84214';
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(x, y + 15, TILE, 2);
+        ctx.fillRect(x, y + TILE - 2, TILE, 2);
+        ctx.fillRect(x + 15, y, 2, 16);
+        ctx.fillRect(x + 7, y + 16, 2, 16);
+        ctx.fillRect(x + 24, y + 16, 2, 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(x + 2, y + 2, TILE - 4, 2);
+      } else if (ch === '?' || ch === 'M' || ch === 'S') {
+        const glow = Math.floor(frameCount / 12) % 3;
+        ctx.fillStyle = glow === 0 ? '#f59f00' : (glow === 1 ? '#fab005' : '#e67700');
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = '#4a2100';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        // Заклепки
+        ctx.fillStyle = '#4a2100';
+        ctx.fillRect(x + 4, y + 4, 3, 3);
+        ctx.fillRect(x + TILE - 7, y + 4, 3, 3);
+        ctx.fillRect(x + 4, y + TILE - 7, 3, 3);
+        ctx.fillRect(x + TILE - 7, y + TILE - 7, 3, 3);
+        // Знак '?'
+        ctx.fillStyle = '#fff5cc';
+        ctx.font = '14px "Press Start 2P", monospace';
+        ctx.fillText('?', x + 9, y + 23);
+      } else if (ch === 'E') {
+        ctx.fillStyle = '#7c5c3e';
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = '#302014';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+        ctx.fillStyle = '#302014';
+        ctx.fillRect(x + 4, y + 4, 3, 3);
+        ctx.fillRect(x + TILE - 7, y + 4, 3, 3);
+        ctx.fillRect(x + 4, y + TILE - 7, 3, 3);
+        ctx.fillRect(x + TILE - 7, y + TILE - 7, 3, 3);
+      } else if (ch === 'H') {
+        ctx.fillStyle = theme === 'castle' ? '#6c757d' : '#a86428';
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.fillRect(x + 2, y + 2, TILE - 4, 4);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fillRect(x + 2, y + TILE - 5, TILE - 4, 3);
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+      } else if (ch === '[' || ch === ']') {
+        ctx.fillStyle = '#00a800';
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.fillStyle = '#80d010';
+        ctx.fillRect(x + (ch === '[' ? 4 : 0), y + 2, 10, TILE - 4);
+        ctx.fillStyle = '#005800';
+        ctx.fillRect(x + (ch === ']' ? TILE - 8 : 0), y, 6, TILE);
+        ctx.strokeStyle = '#002200';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+      } else if (ch === '{' || ch === '}') {
+        const inset = ch === '{' ? 3 : 0;
+        const w = TILE - 3;
+        ctx.fillStyle = '#00a800';
+        ctx.fillRect(x + inset, y, w, TILE);
+        ctx.fillStyle = '#80d010';
+        if (ch === '{') ctx.fillRect(x + 7, y, 8, TILE);
+        ctx.fillStyle = '#005800';
+        if (ch === '}') ctx.fillRect(x + TILE - 9, y, 6, TILE);
+        ctx.strokeStyle = '#002200';
+        ctx.lineWidth = 2;
+        if (ch === '{') {
+          ctx.beginPath(); ctx.moveTo(x + 3, y); ctx.lineTo(x + 3, y + TILE); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(x + TILE - 3, y); ctx.lineTo(x + TILE - 3, y + TILE); ctx.stroke();
+        }
+      } else if (ch === 'C') {
+        const pulse = Math.abs(Math.sin(frameCount * 0.1 + col));
+        const cw = Math.max(4, 14 * pulse);
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.ellipse(x + TILE / 2, y + TILE / 2, cw / 2, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d9480f';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else if (ch === 'L') {
+        const wave = Math.sin(frameCount * 0.14 + col) * 3;
+        ctx.fillStyle = '#ff3800';
+        ctx.fillRect(x, y + 4 + wave, TILE, TILE);
+        ctx.fillStyle = '#ffaa00';
+        ctx.fillRect(x, y + 4 + wave, TILE, 5);
+      } else if (ch === '=') {
+        ctx.fillStyle = '#e67e22';
+        ctx.fillRect(x, y, TILE, 14);
+        ctx.fillStyle = '#7f3f00';
+        ctx.fillRect(x, y + 6, TILE, 3);
+        ctx.strokeStyle = '#222';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, TILE, 14);
+      }
+    }
+
+    function drawFlagAndCastle() {
+      if (flagpole) {
+        const fx = flagpole.x - cameraX;
+        // Стовп
+        ctx.fillStyle = '#e9ecef';
+        ctx.fillRect(fx, flagpole.topY, 6, flagpole.bottomY - flagpole.topY);
+        // Куля зверху
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.arc(fx + 3, flagpole.topY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        // Прапор
+        ctx.fillStyle = '#40c057';
+        ctx.beginPath();
+        ctx.moveTo(fx, flagpole.flagY);
+        ctx.lineTo(fx - 26, flagpole.flagY + 11);
+        ctx.lineTo(fx, flagpole.flagY + 22);
+        ctx.closePath();
+        ctx.fill();
+        // База стовпа
+        ctx.fillStyle = '#a86428';
+        ctx.fillRect(fx - 12, flagpole.bottomY - 24, 30, 24);
+        ctx.strokeStyle = '#000';
+        ctx.strokeRect(fx - 12, flagpole.bottomY - 24, 30, 24);
+
+        // Замок фінішу
+        const cx = castleX - cameraX;
+        const cy = flagpole.bottomY - 120;
+        ctx.fillStyle = '#b84214';
+        ctx.fillRect(cx, cy + 40, 110, 80);
+        ctx.fillRect(cx + 22, cy, 66, 45);
+        // Зубці замку
+        for (let i = 0; i < 5; i++) ctx.fillRect(cx + i * 24, cy + 28, 14, 14);
+        for (let i = 0; i < 3; i++) ctx.fillRect(cx + 24 + i * 24, cy - 12, 14, 14);
+        // Арка дверей
+        ctx.fillStyle = '#111';
+        ctx.fillRect(cx + 40, cy + 78, 30, 42);
+        ctx.beginPath();
+        ctx.arc(cx + 55, cy + 78, 15, Math.PI, 0);
+        ctx.fill();
+        // Вікна
+        ctx.fillRect(cx + 32, cy + 14, 14, 18);
+        ctx.fillRect(cx + 64, cy + 14, 14, 18);
+      }
+
+      // Сокира боса (у 1-3)
+      if (axeObj && !axeObj.taken) {
+        const ax = axeObj.x - cameraX;
+        const ay = axeObj.y + Math.sin(frameCount * 0.15) * 3;
+        ctx.fillStyle = '#8b4513';
+        ctx.fillRect(ax + 10, ay + 4, 5, 22);
+        ctx.fillStyle = frameCount % 12 < 6 ? '#ffd43b' : '#fff3bf';
+        ctx.beginPath();
+        ctx.arc(ax + 12, ay + 8, 11, Math.PI * 0.8, Math.PI * 2.2);
+        ctx.fill();
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    function drawMario() {
+      if (mario.invuln > 0 && Math.floor(mario.invuln / 3) % 2 === 0 && !mario.dead) return;
+
+      const x = Math.round(mario.x - cameraX);
+      const y = Math.round(mario.y);
+      const big = mario.power > 0;
+      const fire = mario.power === 2;
+
+      let hatColor = fire ? '#f8f9fa' : '#e03131';
+      let shirtColor = fire ? '#e03131' : '#e03131';
+      let overallsColor = fire ? '#e03131' : '#1971c2';
+
+      if (mario.starTimer > 0) {
+        const colors = ['#ff0055', '#ffd43b', '#00f5d4', '#4cd137'];
+        hatColor = colors[Math.floor(frameCount / 3) % 4];
+        overallsColor = colors[(Math.floor(frameCount / 3) + 2) % 4];
+      }
+
+      ctx.save();
+      ctx.translate(x + mario.w / 2, y + mario.h / 2);
+      if (mario.facing === -1) ctx.scale(-1, 1);
+
+      const hw = mario.w / 2;
+      const hh = mario.h / 2;
+      const stride = mario.grounded ? Math.sin(mario.animFrame * 2.1) * 4 : 3;
+
+      // Черевики
+      ctx.fillStyle = '#6e3b17';
+      ctx.fillRect(-10 - stride * 0.5, hh - 6, 9, 6);
+      ctx.fillRect(1 + stride * 0.5, hh - 6, 10, 6);
+
+      // Комбінезон
+      ctx.fillStyle = overallsColor;
+      ctx.fillRect(-9, big ? -2 : 0, 18, big ? 20 : 10);
+
+      // Сорочка / Руки
+      ctx.fillStyle = shirtColor;
+      ctx.fillRect(-10, big ? -10 : -5, 20, big ? 10 : 7);
+
+      // Ґудзики
+      ctx.fillStyle = '#ffd43b';
+      ctx.fillRect(-6, big ? 2 : 1, 3, 3);
+      ctx.fillRect(3, big ? 2 : 1, 3, 3);
+
+      // Голова
+      const headY = big ? -hh + 6 : -hh + 4;
+      ctx.fillStyle = '#ffcc99';
+      ctx.fillRect(-8, headY, 16, 12);
+
+      // Око + вуса
+      ctx.fillStyle = '#111';
+      ctx.fillRect(2, headY + 3, 2, 4);
+      ctx.fillStyle = '#4a2511';
+      ctx.fillRect(1, headY + 8, 9, 3);
+
+      // Кепка Маріо
+      ctx.fillStyle = hatColor;
+      ctx.fillRect(-9, headY - 5, 18, 6);
+      ctx.fillRect(-2, headY - 2, 14, 3);
+
+      ctx.restore();
+    }
+
+    function drawEnemies(onlyPiranha) {
+      enemies.forEach(e => {
+        if (!e.alive || !e.active) return;
+        if (onlyPiranha && e.type !== 'piranha') return;
+        if (!onlyPiranha && e.type === 'piranha') return;
+        const x = Math.round(e.x - cameraX);
+        const y = Math.round(e.y);
+
+        if (e.type === 'goomba') {
+          if (e.squished > 0) {
+            ctx.fillStyle = '#9c4a1a';
+            ctx.fillRect(x, y + e.h - 10, e.w, 10);
+            return;
+          }
+          // Шапка гриба
+          ctx.fillStyle = '#9c4a1a';
+          ctx.beginPath();
+          ctx.arc(x + 14, y + 12, 13, Math.PI, 0);
+          ctx.lineTo(x + 28, y + 17);
+          ctx.lineTo(x, y + 17);
+          ctx.closePath();
+          ctx.fill();
+          // Ніжка
+          ctx.fillStyle = '#f5cba7';
+          ctx.fillRect(x + 7, y + 17, 14, 7);
+          // Лапки (анімація)
+          const step = Math.floor(e.anim / 10) % 2;
+          ctx.fillStyle = '#111';
+          ctx.fillRect(x + (step ? 2 : 5), y + 23, 9, 5);
+          ctx.fillRect(x + (step ? 17 : 14), y + 23, 9, 5);
+          // Злі очі
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(x + 7, y + 9, 4, 5);
+          ctx.fillRect(x + 17, y + 9, 4, 5);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(x + 9, y + 11, 2, 3);
+          ctx.fillRect(x + 17, y + 11, 2, 3);
+        } else if (e.type === 'koopa') {
+          if (e.shell) {
+            ctx.fillStyle = '#2b9e1c';
+            ctx.beginPath();
+            ctx.arc(x + 14, y + 14, 12, Math.PI, 0);
+            ctx.lineTo(x + 26, y + 22);
+            ctx.lineTo(x + 2, y + 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 6, y + 8, 16, 8);
+            ctx.fillStyle = '#fff3bf';
+            ctx.fillRect(x + 3, y + 20, 22, 4);
+          } else {
+            ctx.save();
+            ctx.translate(x + e.w / 2, y + e.h / 2);
+            if (e.vx > 0) ctx.scale(-1, 1);
+            // Панцир
+            ctx.fillStyle = '#2b9e1c';
+            ctx.beginPath();
+            ctx.ellipse(2, 2, 11, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            // Голова
+            ctx.fillStyle = '#ffd43b';
+            ctx.fillRect(-13, -17, 11, 12);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(-11, -14, 3, 4);
+            // Лапки
+            const step = Math.floor(e.anim / 10) % 2 * 3;
+            ctx.fillStyle = '#ffd43b';
+            ctx.fillRect(-6 + step, 13, 8, 6);
+            ctx.fillRect(4 - step, 13, 8, 6);
+            ctx.restore();
+          }
+        } else if (e.type === 'piranha') {
+          if (e.phase === 'hidden') return;
+          // Стебло
+          ctx.fillStyle = '#2b9e1c';
+          ctx.fillRect(x + 8, y + 14, 8, 22);
+          // Голова-квітка
+          ctx.fillStyle = '#e03131';
+          ctx.beginPath();
+          ctx.arc(x + 12, y + 10, 11, 0, Math.PI * 2);
+          ctx.fill();
+          // Білі плями та рот
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(x + 6, y + 6, 4, 4);
+          ctx.fillRect(x + 14, y + 10, 4, 4);
+          ctx.fillStyle = '#111';
+          if (Math.floor(e.anim / 8) % 2 === 0) {
+            ctx.fillRect(x + 6, y, 12, 6);
+          }
+        } else if (e.type === 'boss') {
+          ctx.fillStyle = e.flash > 0 ? '#fff' : '#2b8a3e';
+          ctx.fillRect(x + 6, y + 8, e.w - 12, e.h - 10);
+          // Шипастий панцир
+          ctx.fillStyle = '#145222';
+          ctx.fillRect(x + 28, y + 10, 24, 38);
+          ctx.fillStyle = '#fff';
+          for (let s = 0; s < 3; s++) {
+            ctx.beginPath();
+            ctx.moveTo(x + 52, y + 14 + s * 12);
+            ctx.lineTo(x + 60, y + 19 + s * 12);
+            ctx.lineTo(x + 52, y + 24 + s * 12);
+            ctx.fill();
+          }
+          // Роги + морда
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillRect(x, y + 12, 24, 22);
+          ctx.fillStyle = '#e03131';
+          ctx.fillRect(x + 4, y + 16, 6, 6); // Червоне око
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(x + 12, y + 2, 5, 10); // Ріг
+          // HP бар боса
+          ctx.fillStyle = '#000';
+          ctx.fillRect(x, y - 12, e.w, 6);
+          ctx.fillStyle = '#ff3838';
+          ctx.fillRect(x, y - 12, (e.w * e.hp) / e.maxHp, 6);
+        }
+      });
+    }
+
+    function drawPickupsAndFire() {
+      pickups.forEach(p => {
+        const x = Math.round(p.x - cameraX);
+        const y = Math.round(p.y);
+        if (p.type === 'mushroom') {
+          ctx.fillStyle = '#e03131';
+          ctx.beginPath();
+          ctx.arc(x + 12, y + 10, 11, Math.PI, 0);
+          ctx.lineTo(x + 23, y + 14);
+          ctx.lineTo(x + 1, y + 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(x + 12, y + 6, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffe8cc';
+          ctx.fillRect(x + 6, y + 14, 12, 10);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(x + 8, y + 16, 2, 4);
+          ctx.fillRect(x + 14, y + 16, 2, 4);
+        } else if (p.type === 'flower') {
+          ctx.fillStyle = '#2b9e1c';
+          ctx.fillRect(x + 10, y + 14, 4, 10);
+          ctx.fillStyle = frameCount % 8 < 4 ? '#ff6b00' : '#e03131';
+          ctx.beginPath();
+          ctx.ellipse(x + 12, y + 9, 11, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffd43b';
+          ctx.beginPath();
+          ctx.ellipse(x + 12, y + 9, 6, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === 'star') {
+          ctx.fillStyle = frameCount % 6 < 3 ? '#ffd43b' : '#fff3bf';
+          ctx.beginPath();
+          ctx.arc(x + 12, y + 12, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#000';
+          ctx.fillRect(x + 8, y + 9, 2, 5);
+          ctx.fillRect(x + 14, y + 9, 2, 5);
+        }
+      });
+
+      // Вогняні кулі Маріо
+      fireballs.forEach(f => {
+        const x = f.x - cameraX;
+        ctx.fillStyle = '#ff6b00';
+        ctx.beginPath();
+        ctx.arc(x + 5, f.y + 5, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff3bf';
+        ctx.beginPath();
+        ctx.arc(x + 5, f.y + 5, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Вогняні кулі Боса
+      bossFireballs.forEach(bf => {
+        const x = bf.x - cameraX;
+        ctx.fillStyle = '#ff2200';
+        ctx.beginPath();
+        ctx.ellipse(x + 11, bf.y + 6, 12, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.ellipse(x + 8, bf.y + 6, 6, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawHUD() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.fillRect(0, 0, V_W, 30);
+
+      ctx.font = '8px "Press Start 2P", monospace';
+      ctx.fillStyle = '#fff';
+      ctx.fillText('MARIO', 18, 12);
+      ctx.fillText(String(score).padStart(6, '0'), 18, 24);
+
+      ctx.fillStyle = '#ffd43b';
+      ctx.fillText('🪙x' + String(coins).padStart(2, '0'), 150, 21);
+
+      ctx.fillStyle = '#fff';
+      ctx.fillText('СВІТ', 260, 12);
+      ctx.fillText(LEVEL_DATA[levelIndex].name, 265, 24);
+
+      ctx.fillText('ЧАС', 375, 12);
+      ctx.fillStyle = timeLeft < 50 ? '#ff4444' : '#fff';
+      ctx.fillText(String(Math.ceil(timeLeft)).padStart(3, '0'), 378, 24);
+
+      ctx.fillStyle = '#ff6b6b';
+      ctx.fillText('♥x' + lives, 475, 21);
+
+      const powerLabel = mario.power === 2 ? '🔥ВОГОНЬ' : (mario.power === 1 ? '🍄СУПЕР' : 'МАЛИЙ');
+      ctx.fillStyle = mario.power === 2 ? '#ffa94d' : (mario.power === 1 ? '#69db7c' : '#adb5bd');
+      ctx.fillText(powerLabel, 540, 21);
+    }
+
+    function drawStateScreens() {
+      ctx.textAlign = 'center';
+      if (gameState === 'INTRO') {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, V_W, V_H);
+        ctx.fillStyle = '#ffd43b';
+        ctx.font = '14px "Press Start 2P", monospace';
+        ctx.fillText(LEVEL_DATA[levelIndex].title, V_W / 2, V_H / 2 - 22);
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px "Press Start 2P", monospace';
+        ctx.fillText('ЖИТТЯ: ♥ x ' + lives, V_W / 2, V_H / 2 + 16);
+      } else if (gameState === 'PAUSED') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(0, 0, V_W, V_H);
+        ctx.fillStyle = '#ffd43b';
+        ctx.font = '18px "Press Start 2P", monospace';
+        ctx.fillText('ПАУЗА', V_W / 2, V_H / 2 - 8);
+        ctx.fillStyle = '#fff';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.fillText('НАТИСНІТЬ [P] ЩОБ ПРОДОВЖИТИ', V_W / 2, V_H / 2 + 24);
+      } else if (gameState === 'LEVEL_CLEAR') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.fillRect(0, 0, V_W, V_H);
+        ctx.fillStyle = '#69db7c';
+        ctx.font = '16px "Press Start 2P", monospace';
+        ctx.fillText('РІВЕНЬ ПРОЙДЕНО!', V_W / 2, V_H / 2 - 12);
+        ctx.fillStyle = '#ffd43b';
+        ctx.font = '9px "Press Start 2P", monospace';
+        ctx.fillText('РАХУНОК: ' + score, V_W / 2, V_H / 2 + 22);
+      } else if (gameState === 'GAME_OVER') {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, V_W, V_H);
+        ctx.fillStyle = '#ff4444';
+        ctx.font = '22px "Press Start 2P", monospace';
+        ctx.fillText('GAME OVER', V_W / 2, V_H / 2 - 26);
+        ctx.fillStyle = '#ffd43b';
+        ctx.font = '9px "Press Start 2P", monospace';
+        ctx.fillText('РАХУНОК: ' + score + '   РЕКОРД: ' + highScore, V_W / 2, V_H / 2 + 14);
+        ctx.fillStyle = '#74c0fc';
+        ctx.fillText('НАТИСНІТЬ ENTER АБО КЛІКНІТЬ ДЛЯ НОВОЇ ГРИ', V_W / 2, V_H / 2 + 54);
+      } else if (gameState === 'VICTORY') {
+        ctx.fillStyle = 'rgba(10, 18, 42, 0.92)';
+        ctx.fillRect(0, 0, V_W, V_H);
+        ctx.fillStyle = '#ffd43b';
+        ctx.font = '18px "Press Start 2P", monospace';
+        ctx.fillText('ПЕРЕМОГА! ПРИНЦЕСУ ВРЯТОВАНО!', V_W / 2, V_H / 2 - 42);
+        ctx.fillStyle = '#69db7c';
+        ctx.font = '10px "Press Start 2P", monospace';
+        ctx.fillText('ВСІ 3 СВІТИ ПРОЙДЕНО!', V_W / 2, V_H / 2 - 6);
+        ctx.fillStyle = '#fff';
+        ctx.fillText('ФІНАЛЬНИЙ РАХУНОК: ' + score, V_W / 2, V_H / 2 + 26);
+        ctx.fillText('РЕКОРД: ' + highScore, V_W / 2, V_H / 2 + 48);
+        ctx.fillStyle = '#74c0fc';
+        ctx.font = '8px "Press Start 2P", monospace';
+        ctx.fillText('НАТИСНІТЬ ENTER АБО КЛІКНІТЬ ЩОБ ЗІГРАТИ ЩЕ РАЗ', V_W / 2, V_H / 2 + 86);
+      }
+      ctx.textAlign = 'left';
+    }
+
+    // ==================== MAIN GAME LOOP ====================
+    function update() {
+      frameCount++;
+
+      if (gameState === 'INTRO') {
+        stateTimer--;
+        if (stateTimer <= 0) {
+          gameState = 'PLAYING';
+          audio.startBGM(getCurrentTrack());
+        }
+        return;
+      }
+
+      if (gameState === 'PLAYING') {
+        timeLeft -= 1 / 60;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          killMario();
+          return;
+        }
+        updateMario();
+        updatePickups();
+        updateFireballs();
+        updateEnemies();
+        updateBridgeCollapse();
+        updateEffects();
+      } else if (gameState === 'DYING') {
+        mario.y += mario.vy;
+        mario.vy += 0.48;
+        stateTimer--;
+        if (stateTimer <= 0) {
+          lives--;
+          if (lives > 0) {
+            loadLevel(levelIndex, false);
+          } else {
+            gameState = 'GAME_OVER';
+          }
+        }
+      } else if (gameState === 'LEVEL_CLEAR') {
+        updateEffects();
+        stateTimer--;
+        if (stateTimer <= 0) {
+          if (levelIndex + 1 < LEVEL_DATA.length) {
+            loadLevel(levelIndex + 1, true);
+          } else {
+            gameState = 'VICTORY';
+          }
+        }
+      }
+    }
+
+    function render() {
+      ctx.save();
+      if (screenShake > 0) {
+        ctx.translate((Math.random() - 0.5) * screenShake * 1.8, (Math.random() - 0.5) * screenShake * 1.8);
+      }
+
+      drawBackground();
+
+      // Малюємо лише видимі на екрані тайли
+      const startCol = Math.max(0, Math.floor(cameraX / TILE) - 1);
+      const endCol = Math.min(mapCols - 1, Math.ceil((cameraX + V_W) / TILE) + 1);
+
+      // Спочатку малюємо піраній, щоб вони вилізали "з-під" труб
+      drawEnemies(true);
+
+      for (let r = 0; r < mapRows; r++) {
+        for (let c = startCol; c <= endCol; c++) {
+          const ch = grid[r][c];
+          if (ch !== '.') {
+            drawTile(ch, Math.round(c * TILE - cameraX), r * TILE, c, r);
+          }
+        }
+      }
+
+      drawFlagAndCastle();
+      drawPickupsAndFire();
+      drawEnemies(false);
+      drawMario();
+
+      // Частинки та спливаючий текст
+      particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        if (p.isCoin) {
+          ctx.beginPath();
+          ctx.ellipse(p.x - cameraX + 4, p.y, 4, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(p.x - cameraX, p.y, p.size, p.size);
+        }
+      });
+
+      ctx.font = '8px "Press Start 2P", monospace';
+      popups.forEach(p => {
+        ctx.fillStyle = '#000';
+        ctx.fillText(p.text, p.x - cameraX + 1, p.y + 1);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x - cameraX, p.y);
+      });
+
+      drawHUD();
+      drawStateScreens();
+      ctx.restore();
+    }
+
+    function loop() {
+      try {
+        update();
+        render();
+      } catch (err) {
+        console.error('Mario loop error:', err);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // ==================== CONTROLS & START ====================
+    function startNewGame() {
+      audio.init();
+      const overlay = document.getElementById('overlay');
+      if (overlay) overlay.style.display = 'none';
+      score = 0;
+      coins = 0;
+      lives = 3;
+      mario.power = 0;
+      loadLevel(0, false);
+    }
+
+    function togglePause() {
+      if (gameState === 'PLAYING') {
+        gameState = 'PAUSED';
+        audio.stopBGM();
+      } else if (gameState === 'PAUSED') {
+        gameState = 'PLAYING';
+        audio.startBGM(getCurrentTrack());
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        e.preventDefault();
+      }
+
+      if (gameState === 'TITLE' && (e.code === 'Enter' || e.code === 'Space')) {
+        startNewGame();
+        return;
+      }
+      if ((gameState === 'GAME_OVER' || gameState === 'VICTORY') && (e.code === 'Enter' || e.code === 'Space')) {
+        startNewGame();
+        return;
+      }
+
+      switch (e.code) {
+        case 'ArrowLeft':
+        case 'KeyA':
+          keys.left = true;
+          break;
+        case 'ArrowRight':
+        case 'KeyD':
+          keys.right = true;
+          break;
+        case 'ArrowDown':
+        case 'KeyS':
+          keys.down = true;
+          break;
+        case 'ArrowUp':
+        case 'KeyW':
+        case 'Space':
+        case 'KeyZ':
+          if (!keys.up) jumpJustPressed = true;
+          keys.up = true;
+          break;
+        case 'ShiftLeft':
+        case 'ShiftRight':
+        case 'KeyX':
+        case 'KeyJ':
+        case 'KeyF':
+          if (!keys.run) fireJustPressed = true;
+          keys.run = true;
+          break;
+        case 'KeyP':
+          togglePause();
+          break;
+        case 'KeyR':
+          if (gameState === 'PLAYING') loadLevel(levelIndex, false);
+          break;
+        case 'KeyM': {
+          const on = audio.toggle();
+          document.getElementById('btn-mute').textContent = on ? '🔊 ЗВУК' : '🔇 ВИМК';
+          break;
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      switch (e.code) {
+        case 'ArrowLeft':
+        case 'KeyA':
+          keys.left = false;
+          break;
+        case 'ArrowRight':
+        case 'KeyD':
+          keys.right = false;
+          break;
+        case 'ArrowDown':
+        case 'KeyS':
+          keys.down = false;
+          break;
+        case 'ArrowUp':
+        case 'KeyW':
+        case 'Space':
+        case 'KeyZ':
+          keys.up = false;
+          break;
+        case 'ShiftLeft':
+        case 'ShiftRight':
+        case 'KeyX':
+        case 'KeyJ':
+        case 'KeyF':
+          keys.run = false;
+          break;
+      }
+    });
+
+    // Сенсорні та мишачі кнопки геймпада (підтримка мультитачу + ковзання пальцем по D-Pad)
+    function bindPad(id, onPress, onRelease) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const down = (e) => {
+        e.preventDefault();
+        audio.init();
+        el.classList.add('active');
+        onPress();
+      };
+      const up = (e) => {
+        e.preventDefault();
+        el.classList.remove('active');
+        if (onRelease) onRelease();
+      };
+      el.addEventListener('mousedown', down);
+      el.addEventListener('mouseup', up);
+      el.addEventListener('mouseleave', up);
+      el.addEventListener('touchstart', down, { passive: false });
+      el.addEventListener('touchend', up, { passive: false });
+      el.addEventListener('touchcancel', up, { passive: false });
+    }
+
+    // D-Pad з плавним ковзанням пальця між вліво/вправо/вгору без відриву
+    const dpadEl = document.querySelector('.dpad');
+    const padLeftEl = document.getElementById('pad-left');
+    const padRightEl = document.getElementById('pad-right');
+    const padUpEl = document.getElementById('pad-up');
+    const padDownEl = document.getElementById('pad-down');
+
+    function setDpadDir(dir) {
+      keys.left = (dir === 'left');
+      keys.right = (dir === 'right');
+      keys.down = (dir === 'down');
+      if (dir === 'up' && !keys.up) jumpJustPressed = true;
+      if (dir === 'up') keys.up = true;
+      else if (padUpEl && padUpEl.classList.contains('active')) keys.up = false;
+
+      padLeftEl.classList.toggle('active', dir === 'left');
+      padRightEl.classList.toggle('active', dir === 'right');
+      padUpEl.classList.toggle('active', dir === 'up');
+      padDownEl.classList.toggle('active', dir === 'down');
+    }
+
+    function detectDpadTouch(touch) {
+      const rect = dpadEl.getBoundingClientRect();
+      const dx = touch.clientX - (rect.left + rect.width / 2);
+      const dy = touch.clientY - (rect.top + rect.height / 2);
+      if (Math.hypot(dx, dy) < 10) { setDpadDir(null); return; }
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        setDpadDir(dx < 0 ? 'left' : 'right');
+      } else {
+        setDpadDir(dy < 0 ? 'up' : 'down');
+      }
+    }
+
+    let dpadTouchId = null;
+    dpadEl.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      audio.init();
+      const t = e.changedTouches[0];
+      dpadTouchId = t.identifier;
+      detectDpadTouch(t);
+    }, { passive: false });
+
+    dpadEl.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === dpadTouchId) detectDpadTouch(t);
+      }
+    }, { passive: false });
+
+    const endDpadTouch = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === dpadTouchId) {
+          dpadTouchId = null;
+          setDpadDir(null);
+        }
+      }
+    };
+    dpadEl.addEventListener('touchend', endDpadTouch, { passive: false });
+    dpadEl.addEventListener('touchcancel', endDpadTouch, { passive: false });
+
+    // Мишачий фолбек для ПК на D-Pad
+    padLeftEl.addEventListener('mousedown', (e) => { e.preventDefault(); setDpadDir('left'); });
+    padRightEl.addEventListener('mousedown', (e) => { e.preventDefault(); setDpadDir('right'); });
+    padUpEl.addEventListener('mousedown', (e) => { e.preventDefault(); setDpadDir('up'); });
+    padDownEl.addEventListener('mousedown', (e) => { e.preventDefault(); setDpadDir('down'); });
+    [padLeftEl, padRightEl, padUpEl, padDownEl].forEach(b => {
+      b.addEventListener('mouseup', () => setDpadDir(null));
+      b.addEventListener('mouseleave', () => setDpadDir(null));
+    });
+
+    bindPad('btn-jump', () => { jumpJustPressed = true; keys.up = true; }, () => { keys.up = false; });
+    bindPad('btn-fire', () => { fireJustPressed = true; keys.run = true; }, () => { keys.run = false; });
+
+    document.getElementById('startBtn').addEventListener('click', startNewGame);
+    document.getElementById('btn-pause').addEventListener('click', togglePause);
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      const on = audio.toggle();
+      document.getElementById('btn-mute').textContent = on ? '🔊 ЗВУК' : '🔇 ВИМК';
+    });
+
+    const handleCanvasTap = () => {
+      if (gameState === 'GAME_OVER' || gameState === 'VICTORY') {
+        startNewGame();
+      }
+    };
+    canvas.addEventListener('click', handleCanvasTap);
+    canvas.addEventListener('touchend', handleCanvasTap);
+
+    // Блокуємо спливаюче контекстне меню при довгому натисканні на телефоні
+    window.addEventListener('contextmenu', (e) => e.preventDefault(), { passive: false });
+    window.addEventListener('selectstart', (e) => e.preventDefault(), { passive: false });
+
+    // Ініціалізуємо перший рівень на фоні для красивого прев'ю та запускаємо цикл
+    loadLevel(0, false);
+    gameState = 'TITLE';
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
